@@ -55,7 +55,7 @@ declare module PlayFabMultiplayerModule {
             request: PlayFabMultiplayerModels.CreateLobbyRequest | null,
             callback: PlayFabModule.ApiCallback<PlayFabMultiplayerModels.CreateLobbyResult> | null,
         ): void;
-        // Create a matchmaking ticket as a client.
+        // Create a player-style matchmaking ticket.
         // https://docs.microsoft.com/rest/api/playfab/multiplayer/matchmaking/creatematchmakingticket
         CreateMatchmakingTicket(
             request: PlayFabMultiplayerModels.CreateMatchmakingTicketRequest | null,
@@ -1306,7 +1306,8 @@ declare module PlayFabMultiplayerModels {
     }
 
     export interface CreateMatchmakingTicketRequest extends PlayFabModule.IPlayFabRequestCommon {
-        // The User who created this ticket.
+        // The player creating this ticket. Must match a player caller, or be an existing title_player_account belonging to a title
+        // caller.
         Creator: MatchmakingPlayer;
         // The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
         CustomTags?: { [key: string]: string | null };
@@ -2160,7 +2161,8 @@ declare module PlayFabMultiplayerModels {
     export interface JoinMatchmakingTicketRequest extends PlayFabModule.IPlayFabRequestCommon {
         // The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
         CustomTags?: { [key: string]: string | null };
-        // The User who wants to join the ticket. Their Id must be listed in PlayFabIdsToMatchWith.
+        // The player joining the ticket, whose entity must be listed in MembersToMatchWith. Must match a player caller, or be an
+        // existing title_player_account belonging to a title caller.
         Member: MatchmakingPlayer;
         // The name of the queue to join.
         QueueName: string;

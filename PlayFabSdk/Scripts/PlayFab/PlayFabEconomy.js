@@ -354,6 +354,20 @@ exports.GetTransactionHistory = function (request, callback) {
     );
 };
 
+exports.GetXsollaPaymentToken = function (request, callback) {
+    PlayFab.MakeRequest(
+        PlayFab.GetServerUrl() + "/Inventory/GetXsollaPaymentToken",
+        request,
+        "X-EntityToken",
+        PlayFab._internalSettings.entityToken,
+        function (error, result) {
+            if (callback != null) {
+                callback(error, result);
+            }
+        },
+    );
+};
+
 exports.PublishDraftItem = function (request, callback) {
     PlayFab.MakeRequest(
         PlayFab.GetServerUrl() + "/Catalog/PublishDraftItem",
@@ -469,6 +483,20 @@ exports.RedeemPlayStationStoreInventoryItems = function (request, callback) {
 exports.RedeemSteamInventoryItems = function (request, callback) {
     PlayFab.MakeRequest(
         PlayFab.GetServerUrl() + "/Inventory/RedeemSteamInventoryItems",
+        request,
+        "X-EntityToken",
+        PlayFab._internalSettings.entityToken,
+        function (error, result) {
+            if (callback != null) {
+                callback(error, result);
+            }
+        },
+    );
+};
+
+exports.RedeemXsollaInventoryItems = function (request, callback) {
+    PlayFab.MakeRequest(
+        PlayFab.GetServerUrl() + "/Inventory/RedeemXsollaInventoryItems",
         request,
         "X-EntityToken",
         PlayFab._internalSettings.entityToken,

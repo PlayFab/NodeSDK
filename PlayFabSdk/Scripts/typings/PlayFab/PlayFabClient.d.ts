@@ -441,7 +441,7 @@ declare module PlayFabClientModule {
         ): void;
         // _NOTE: This is a Legacy Economy API, and is in bugfix-only mode. All new Economy features are being developed only for
         // version 2._ Retrieves a purchase along with its current PlayFab status. Returns inventory items from the purchase that
-        // are still active.
+        // are still active. The order must belong to the authenticated title.
         // https://docs.microsoft.com/rest/api/playfab/client/player-item-management/getpurchase
         GetPurchase(
             request: PlayFabClientModels.GetPurchaseRequest | null,

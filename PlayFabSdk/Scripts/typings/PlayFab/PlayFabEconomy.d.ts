@@ -59,7 +59,7 @@ declare module PlayFabEconomyModule {
         // Transfer a list of inventory items. A maximum list of 50 operations can be performed by a single request. When the
         // response code is 202, one or more operations did not complete within the timeframe of the request. You can identify the
         // pending operations by looking for OperationStatus = 'InProgress'. You can check on the operation status at anytime
-        // within 1 day of the request by passing the TransactionToken to the GetInventoryOperationStatus API.
+        // within 1 day of the request by passing the OperationToken to the GetInventoryOperationStatus API.
         // https://docs.microsoft.com/rest/api/playfab/economy/inventory/executetransferoperations
         ExecuteTransferOperations(
             request: PlayFabEconomyModels.ExecuteTransferOperationsRequest | null,
@@ -120,7 +120,7 @@ declare module PlayFabEconomyModule {
             callback: PlayFabModule.ApiCallback<PlayFabEconomyModels.GetInventoryItemsResponse> | null,
         ): void;
         // Get the status of an inventory operation using an OperationToken. You can check on the operation status at anytime
-        // within 1 day of the request by passing the TransactionToken to the this API.
+        // within 1 day of the request by passing the OperationToken to the this API.
         // https://docs.microsoft.com/rest/api/playfab/economy/inventory/getinventoryoperationstatus
         GetInventoryOperationStatus(
             request: PlayFabEconomyModels.GetInventoryOperationStatusRequest | null,
@@ -187,6 +187,12 @@ declare module PlayFabEconomyModule {
             request: PlayFabEconomyModels.GetTransactionHistoryRequest | null,
             callback: PlayFabModule.ApiCallback<PlayFabEconomyModels.GetTransactionHistoryResponse> | null,
         ): void;
+        // Get an Xsolla payment token for an item.
+        // https://docs.microsoft.com/rest/api/playfab/economy/inventory/getxsollapaymenttoken
+        GetXsollaPaymentToken(
+            request: PlayFabEconomyModels.GetXsollaPaymentTokenRequest | null,
+            callback: PlayFabModule.ApiCallback<PlayFabEconomyModels.GetXsollaPaymentTokenResponse> | null,
+        ): void;
         // Initiates a publish of an item from the working catalog to the public catalog. You can use the GetItemPublishStatus API
         // to track the state of the item publish.
         // https://docs.microsoft.com/rest/api/playfab/economy/catalog/publishdraftitem
@@ -242,6 +248,12 @@ declare module PlayFabEconomyModule {
         RedeemSteamInventoryItems(
             request: PlayFabEconomyModels.RedeemSteamInventoryItemsRequest | null,
             callback: PlayFabModule.ApiCallback<PlayFabEconomyModels.RedeemSteamInventoryItemsResponse> | null,
+        ): void;
+        // Redeem items.
+        // https://docs.microsoft.com/rest/api/playfab/economy/inventory/redeemxsollainventoryitems
+        RedeemXsollaInventoryItems(
+            request: PlayFabEconomyModels.RedeemXsollaInventoryItemsRequest | null,
+            callback: PlayFabModule.ApiCallback<PlayFabEconomyModels.RedeemXsollaInventoryItemsResponse> | null,
         ): void;
         // Submit a report for an item, indicating in what way the item is inappropriate.
         // https://docs.microsoft.com/rest/api/playfab/economy/catalog/reportitem
@@ -299,9 +311,8 @@ declare module PlayFabEconomyModule {
         ): void;
         // Transfer inventory items. When transferring across collections, a 202 response indicates that the transfer did not
         // complete within the timeframe of the request. You can identify the pending operations by looking for OperationStatus =
-        // 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the
-        // TransactionToken to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found
-        // here:
+        // 'InProgress'. You can check on the operation status at anytime within 1 day of the request by passing the OperationToken
+        // to the GetInventoryOperationStatus API. More information about item transfer scenarios can be found here:
         // https://learn.microsoft.com/en-us/gaming/playfab/features/economy-v2/inventory/?tabs=inventory-game-manager#transfer-inventory-items
         // https://docs.microsoft.com/rest/api/playfab/economy/inventory/transferinventoryitems
         TransferInventoryItems(
@@ -1362,6 +1373,27 @@ declare module PlayFabEconomyModels {
         Transactions?: Transaction[];
     }
 
+    export interface GetXsollaPaymentTokenRequest extends PlayFabModule.IPlayFabRequestCommon {
+        // The quantity of the item to purchase. (Default=1)
+        Amount?: number;
+        // The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
+        CustomTags?: { [key: string]: string | null };
+        // The entity to perform this action on.
+        Entity?: EntityKey;
+        // The item to purchase, identified by its AlternateId. The Type is the marketplace alternate id type and the Value is the
+        // Xsolla SKU.
+        Item: InventoryItemReference;
+        // The absolute http or https URL Xsolla redirects the player to after payment.
+        ReturnUrl?: string;
+    }
+
+    export interface GetXsollaPaymentTokenResponse extends PlayFabModule.IPlayFabResultCommon {
+        // The Xsolla order ID. Pass it to RedeemXsollaInventoryItems after payment.
+        OrderId?: string;
+        // The Xsolla payment token used to open the Xsolla Pay Station. Pass it to RedeemXsollaInventoryItems after payment.
+        ProviderToken?: string;
+    }
+
     export interface GooglePlayProductPurchase {
         // The Product ID (SKU) of the InApp product purchased from the Google Play store.
         ProductId?: string;
@@ -1403,7 +1435,8 @@ declare module PlayFabEconomyModels {
         // Game specific properties for display purposes. This is an arbitrary JSON blob. The Display Properties field has a 1000
         // byte limit.
         DisplayProperties?: any;
-        // Only used for subscriptions. The date of when the item will expire in UTC.
+        // Only used for subscriptions. The effective expiration in UTC used for entitlement access. May include marketplace grace
+        // time.
         ExpirationDate?: string;
         // The id of the item. This should correspond to the item id in the catalog.
         Id?: string;
@@ -1730,6 +1763,28 @@ declare module PlayFabEconomyModels {
     }
 
     export interface RedeemSteamInventoryItemsResponse extends PlayFabModule.IPlayFabResultCommon {
+        // The list of failed redemptions from the external marketplace.
+        Failed?: RedemptionFailure[];
+        // The list of successful redemptions from the external marketplace.
+        Succeeded?: RedemptionSuccess[];
+        // The Transaction IDs associated with the inventory modifications
+        TransactionIds?: string[];
+    }
+
+    export interface RedeemXsollaInventoryItemsRequest extends PlayFabModule.IPlayFabRequestCommon {
+        // The id of the entity's collection to perform this action on. (Default="default")
+        CollectionId?: string;
+        // The optional custom tags associated with the request (e.g. build number, external trace identifiers, etc.).
+        CustomTags?: { [key: string]: string | null };
+        // The entity to perform this action on.
+        Entity?: EntityKey;
+        // The Xsolla order ID returned by GetXsollaPaymentToken.
+        OrderId: string;
+        // The Xsolla payment token returned by GetXsollaPaymentToken.
+        XsollaToken: string;
+    }
+
+    export interface RedeemXsollaInventoryItemsResponse extends PlayFabModule.IPlayFabResultCommon {
         // The list of failed redemptions from the external marketplace.
         Failed?: RedemptionFailure[];
         // The list of successful redemptions from the external marketplace.
